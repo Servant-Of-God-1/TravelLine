@@ -4,8 +4,15 @@
  */
 package View.AdminFeature;
 
+import Controller.BusinessException;
+import Controller.EmployeeController;
+import Model.Employee;
+import Util.DaftarUtil;
 import View.FrontUI.AdminScreen;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.ImageIcon;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -14,6 +21,7 @@ import javax.swing.ImageIcon;
 public class EmployeConfiguration extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(EmployeConfiguration.class.getName());
+    private final EmployeeController controller = new EmployeeController();
 
     /**
      * Creates new form EmployeConfiguration
@@ -23,6 +31,7 @@ public class EmployeConfiguration extends javax.swing.JFrame {
 	setLocationRelativeTo(null);
 	ImageIcon icon = new ImageIcon(getClass().getResource("/Image/Logo/TRAVELLINE.png"));
 	setIconImage(icon.getImage());
+        muatDaftar();
     }
 
     /**
@@ -92,6 +101,33 @@ public class EmployeConfiguration extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    /** Menampilkan seluruh pegawai sebagai daftar vertikal dengan tombol hapus di tiap baris. */
+    private void muatDaftar() {
+        List<DaftarUtil.Baris> baris = new ArrayList<>();
+        try {
+            for (Employee pegawai : controller.daftar()) {
+                baris.add(new DaftarUtil.Baris(pegawai.getUsername(),
+                        "Profesi: " + EmployeeController.labelDariPeran(pegawai.getRole()),
+                        () -> hapus(pegawai)));
+            }
+        } catch (BusinessException e) {
+            JOptionPane.showMessageDialog(rootPane, e.getMessage());
+        }
+        DaftarUtil.tampilkan(jScrollPane1, baris, "Belum ada pegawai");
+    }
+
+    private void hapus(Employee pegawai) {
+        if (!DaftarUtil.konfirmasiHapus(rootPane, "Apakah yakin ingin menghapus pegawai " + pegawai.getUsername() + "?")) {
+            return;
+        }
+        try {
+            controller.hapus(pegawai);
+        } catch (BusinessException e) {
+            JOptionPane.showMessageDialog(rootPane, e.getMessage());
+        }
+        muatDaftar();
+    }
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
         AdminScreen admin = new AdminScreen();

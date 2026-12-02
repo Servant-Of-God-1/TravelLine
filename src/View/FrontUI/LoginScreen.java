@@ -4,6 +4,9 @@
  */
 package View.FrontUI;
 
+import Controller.AuthController;
+import Controller.BusinessException;
+import Model.Employee;
 import javax.swing.ImageIcon;
 import static javax.swing.JOptionPane.showMessageDialog;
 
@@ -14,6 +17,7 @@ import static javax.swing.JOptionPane.showMessageDialog;
 public class LoginScreen extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginScreen.class.getName());
+    private final AuthController authController = new AuthController();
 
     /**
      * Creates new form EmployeScreen
@@ -103,6 +107,7 @@ public class LoginScreen extends javax.swing.JFrame {
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 590, 90));
 
         jButton1.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/ButtonIcon/visibility.png"))); // NOI18N
         jButton1.addActionListener(this::jButton1ActionPerformed);
         getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 180, 40, 40));
 
@@ -129,17 +134,29 @@ public class LoginScreen extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         if (jPasswordField1.getEchoChar() != (char)0) {
+            jButton1.setIcon(new ImageIcon(getClass().getResource("/Image/ButtonIcon/not-visible.png")));
             jPasswordField1.setEchoChar((char)0);
             return;
         }
         else {
             jPasswordField1.setEchoChar((char)'*');
+            jButton1.setIcon(new ImageIcon(getClass().getResource("/Image/ButtonIcon/visibility.png")));
             return;
         }    
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        // TODO add your handling code here:
+        try {
+            Employee pegawai = authController.login(jTextField1.getText(), jPasswordField1.getPassword());
+            if ("admin".equals(pegawai.getRole())) {
+                new AdminScreen().setVisible(true);
+            } else {
+                new CashierScreen().setVisible(true);
+            }
+            this.dispose();
+        } catch (BusinessException e) {
+            showMessageDialog(rootPane, e.getMessage());
+        }
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed

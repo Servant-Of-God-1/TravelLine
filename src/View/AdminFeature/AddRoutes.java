@@ -4,7 +4,13 @@
  */
 package View.AdminFeature;
 
+import Controller.BusinessException;
+import Controller.RouteController;
 import View.FrontUI.AdminScreen;
+import javax.swing.ImageIcon;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import static javax.swing.JOptionPane.showMessageDialog;
 
 /**
  *
@@ -13,12 +19,47 @@ import View.FrontUI.AdminScreen;
 public class AddRoutes extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddRoutes.class.getName());
+    private final RouteController controller = new RouteController();
 
     /**
      * Creates new form AddRoutes
      */
     public AddRoutes() {
         initComponents();
+        setLocationRelativeTo(null);
+	ImageIcon icon = new ImageIcon(getClass().getResource("/Image/Logo/TRAVELLINE.png"));
+	setIconImage(icon.getImage());
+        // Harga tiket terisi otomatis dengan harga titik impas setiap jarak diubah.
+        jTextField3.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                isiHargaOtomatis();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                isiHargaOtomatis();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                isiHargaOtomatis();
+            }
+        });
+        try {
+            controller.pastikanKonfigurasiTersedia();
+        } catch (BusinessException e) {
+            showMessageDialog(rootPane, e.getMessage());
+        }
+    }
+
+    private void isiHargaOtomatis() {
+        try {
+            Long harga = controller.hargaTitikImpas(jTextField3.getText());
+            jTextField4.setText(harga == null ? "" : String.valueOf(harga));
+        } catch (BusinessException e) {
+            jTextField4.setText(""); // pesannya sudah ditampilkan saat halaman dibuka dan saat menekan OK
+        }
     }
 
     /**
@@ -36,10 +77,13 @@ public class AddRoutes extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         jButton5 = new javax.swing.JButton();
         jButton1 = new javax.swing.JButton();
-        jLabel15 = new javax.swing.JLabel();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 20), new java.awt.Dimension(0, 20), new java.awt.Dimension(32767, 20));
         jTextField2 = new javax.swing.JTextField();
-        jLabel2 = new javax.swing.JLabel();
+        jLabel16 = new javax.swing.JLabel();
+        jTextField3 = new javax.swing.JTextField();
+        jLabel18 = new javax.swing.JLabel();
+        jLabel17 = new javax.swing.JLabel();
+        jTextField4 = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setUndecorated(true);
@@ -85,17 +129,32 @@ public class AddRoutes extends javax.swing.JFrame {
         jButton1.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jButton1.setText("OK");
         jButton1.addActionListener(this::jButton1ActionPerformed);
-        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 300, 80, -1));
-
-        jLabel15.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jLabel15.setText("Rute Baru");
-        getContentPane().add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 230, -1, -1));
-        getContentPane().add(filler1, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 340, 150, 30));
+        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 290, 80, -1));
+        getContentPane().add(filler1, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 330, 150, 30));
 
         jTextField2.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jTextField2.addActionListener(this::jTextField2ActionPerformed);
-        getContentPane().add(jTextField2, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 230, 340, -1));
-        getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 570, 110));
+        getContentPane().add(jTextField2, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 120, 340, -1));
+
+        jLabel16.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jLabel16.setText("Jarak");
+        getContentPane().add(jLabel16, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 180, -1, -1));
+
+        jTextField3.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jTextField3.addActionListener(this::jTextField3ActionPerformed);
+        getContentPane().add(jTextField3, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 180, 340, -1));
+
+        jLabel18.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jLabel18.setText("Rute Baru");
+        getContentPane().add(jLabel18, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 120, -1, -1));
+
+        jLabel17.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jLabel17.setText("Harga Tiket");
+        getContentPane().add(jLabel17, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 240, -1, -1));
+
+        jTextField4.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jTextField4.addActionListener(this::jTextField4ActionPerformed);
+        getContentPane().add(jTextField4, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 240, 340, -1));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -108,8 +167,14 @@ public class AddRoutes extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        AdminScreen admin = new AdminScreen();
-        admin.setVisible(true);
+        try {
+            controller.tambah(jTextField2.getText(), jTextField3.getText(), jTextField4.getText());
+        } catch (BusinessException e) {
+            showMessageDialog(rootPane, e.getMessage());
+            return;
+        }
+        showMessageDialog(rootPane, "Rute berhasil ditambahkan!");
+        new RoutesConfiguration().setVisible(true);
 
         this.dispose();
     }//GEN-LAST:event_jButton1ActionPerformed
@@ -117,6 +182,14 @@ public class AddRoutes extends javax.swing.JFrame {
     private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField2ActionPerformed
+
+    private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTextField3ActionPerformed
+
+    private void jTextField4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField4ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTextField4ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -148,11 +221,14 @@ public class AddRoutes extends javax.swing.JFrame {
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton5;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel15;
-    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel16;
+    private javax.swing.JLabel jLabel17;
+    private javax.swing.JLabel jLabel18;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JTextField jTextField2;
+    private javax.swing.JTextField jTextField3;
+    private javax.swing.JTextField jTextField4;
     // End of variables declaration//GEN-END:variables
 }

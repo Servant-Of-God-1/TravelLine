@@ -4,8 +4,19 @@
  */
 package View.AdminFeature;
 
+import Controller.BusinessException;
+import Controller.RouteController;
+import Controller.ScheduleController;
+import Controller.VehicleController;
+import Model.Vehicle;
+import Util.FormatUtil;
 import View.FrontUI.AdminScreen;
+import java.text.ParseException;
+import java.util.Date;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.ImageIcon;
+import javax.swing.JSpinner;
+import static javax.swing.JOptionPane.showMessageDialog;
 import javax.swing.JSpinner.DateEditor;
 import javax.swing.text.DateFormatter;
 
@@ -16,6 +27,9 @@ import javax.swing.text.DateFormatter;
 public class AddSchedule extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddSchedule.class.getName());
+    private final ScheduleController scheduleController = new ScheduleController();
+    private final VehicleController vehicleController = new VehicleController();
+    private final RouteController routeController = new RouteController();
 
     /**
      * Creates new form ScheduleConfiguration
@@ -31,6 +45,45 @@ public class AddSchedule extends javax.swing.JFrame {
         DateFormatter formatter = (DateFormatter) editor.getTextField().getFormatter();
         formatter.setAllowsInvalid(false);
         formatter.setOverwriteMode(true);
+
+        DateEditor editorEstimasi = new DateEditor(jSpinner3, "HH:mm");
+        jSpinner3.setEditor(editorEstimasi);
+        DateFormatter formatterEstimasi = (DateFormatter) editorEstimasi.getTextField().getFormatter();
+        formatterEstimasi.setAllowsInvalid(false);
+        formatterEstimasi.setOverwriteMode(true);
+        // Nilai awal jam estimasi: satu jam setelah jam berangkat.
+        jSpinner3.setValue(new Date(((Date) jSpinner1.getValue()).getTime() + 3_600_000L));
+
+        jComboBox2.setModel(new DefaultComboBoxModel<>(routeController.namaRute().toArray(new String[0])));
+        // Kode kendaraan yang ditawarkan hanya yang kosong pada rentang jam berangkat sampai jam estimasi.
+        jSpinner1.addChangeListener(e -> muatKendaraanKosong());
+        jSpinner3.addChangeListener(e -> muatKendaraanKosong());
+        muatKendaraanKosong();
+    }
+
+    private String jam(JSpinner spinner) {
+        try {
+            spinner.commitEdit();
+        } catch (ParseException ignored) {
+            // memakai nilai terakhir yang valid
+        }
+        return FormatUtil.jamDariDate((Date) spinner.getValue());
+    }
+
+    private void muatKendaraanKosong() {
+        String terpilih = (String) jComboBox3.getSelectedItem();
+        DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
+        try {
+            for (Vehicle v : vehicleController.kendaraanKosong(jam(jSpinner1), jam(jSpinner3))) {
+                model.addElement(v.getCode());
+            }
+        } catch (BusinessException e) {
+            showMessageDialog(rootPane, e.getMessage());
+        }
+        jComboBox3.setModel(model);
+        if (terpilih != null && model.getIndexOf(terpilih) >= 0) {
+            jComboBox3.setSelectedItem(terpilih);
+        }
     }
 
     /**
@@ -49,14 +102,14 @@ public class AddSchedule extends javax.swing.JFrame {
         jButton5 = new javax.swing.JButton();
         jButton1 = new javax.swing.JButton();
         jComboBox2 = new javax.swing.JComboBox<>();
-        jLabel11 = new javax.swing.JLabel();
         jComboBox3 = new javax.swing.JComboBox<>();
         jLabel13 = new javax.swing.JLabel();
         jLabel15 = new javax.swing.JLabel();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 20), new java.awt.Dimension(0, 20), new java.awt.Dimension(32767, 20));
         jSpinner1 = new javax.swing.JSpinner();
         jLabel12 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        jLabel16 = new javax.swing.JLabel();
+        jSpinner3 = new javax.swing.JSpinner();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         setUndecorated(true);
@@ -107,36 +160,38 @@ public class AddSchedule extends javax.swing.JFrame {
         jComboBox2.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jComboBox2.addItemListener(this::jComboBox2ItemStateChanged);
         jComboBox2.addActionListener(this::jComboBox2ActionPerformed);
-        getContentPane().add(jComboBox2, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 180, 320, -1));
-
-        jLabel11.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jLabel11.setText("Rute Baru");
-        getContentPane().add(jLabel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 240, -1, -1));
+        getContentPane().add(jComboBox2, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 130, 320, -1));
 
         jComboBox3.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jComboBox3.addActionListener(this::jComboBox3ActionPerformed);
-        getContentPane().add(jComboBox3, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 120, 320, -1));
+        getContentPane().add(jComboBox3, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 290, 320, -1));
 
         jLabel13.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jLabel13.setText("Kode Kendaraan");
-        getContentPane().add(jLabel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 120, -1, -1));
+        getContentPane().add(jLabel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 290, -1, -1));
 
         jLabel15.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jLabel15.setText("Jam");
-        getContentPane().add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 300, -1, -1));
+        jLabel15.setText("Jam Estimasi");
+        getContentPane().add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 240, -1, -1));
         getContentPane().add(filler1, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 400, 150, 30));
 
         jSpinner1.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jSpinner1.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(), null, null, java.util.Calendar.HOUR_OF_DAY));
-        getContentPane().add(jSpinner1, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 300, 320, 40));
+        jSpinner1.setEditor(new javax.swing.JSpinner.DateEditor(jSpinner1, "HH:mm"));
+        getContentPane().add(jSpinner1, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 180, 320, 40));
 
         jLabel12.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jLabel12.setText("Rute");
-        getContentPane().add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 180, -1, -1));
+        getContentPane().add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 130, -1, -1));
 
-        jTextField1.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jTextField1.addActionListener(this::jTextField1ActionPerformed);
-        getContentPane().add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 240, 320, -1));
+        jLabel16.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jLabel16.setText("Jam Berangkat");
+        getContentPane().add(jLabel16, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 180, -1, -1));
+
+        jSpinner3.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jSpinner3.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(), null, null, java.util.Calendar.HOUR_OF_DAY));
+        jSpinner3.setEditor(new javax.swing.JSpinner.DateEditor(jSpinner3, "HH:mm"));
+        getContentPane().add(jSpinner3, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 240, 320, 40));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -157,8 +212,15 @@ public class AddSchedule extends javax.swing.JFrame {
     }//GEN-LAST:event_jComboBox3ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        AdminScreen admin = new AdminScreen();
-        admin.setVisible(true);
+        try {
+            scheduleController.tambah((String) jComboBox3.getSelectedItem(), (String) jComboBox2.getSelectedItem(),
+                    jam(jSpinner1), jam(jSpinner3));
+        } catch (BusinessException e) {
+            showMessageDialog(rootPane, e.getMessage());
+            return;
+        }
+        showMessageDialog(rootPane, "Jadwal berhasil ditambahkan!");
+        new ScheduleListConfiguration().setVisible(true);
 
         this.dispose();
     }//GEN-LAST:event_jButton1ActionPerformed
@@ -166,10 +228,6 @@ public class AddSchedule extends javax.swing.JFrame {
     private void jComboBox2ItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_jComboBox2ItemStateChanged
 
     }//GEN-LAST:event_jComboBox2ItemStateChanged
-
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -203,14 +261,14 @@ public class AddSchedule extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> jComboBox2;
     private javax.swing.JComboBox<String> jComboBox3;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel15;
+    private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JSpinner jSpinner1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JSpinner jSpinner3;
     // End of variables declaration//GEN-END:variables
 }

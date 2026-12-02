@@ -4,7 +4,7 @@
  */
 package View.FrontUI;
 
-import View.AdminFeature.AddEmploye;
+import View.AdminFeature.EmployeConfiguration;
 import View.AdminFeature.RoutesConfiguration;
 import View.AdminFeature.ScheduleListConfiguration;
 import View.AdminFeature.VehicleConfiguration;
@@ -88,6 +88,8 @@ public class AdminScreen extends javax.swing.JFrame {
         );
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 480, 90));
+
+        jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/UIImage/2.png"))); // NOI18N
         getContentPane().add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 110, 480, 160));
 
         jButton3.setFont(new java.awt.Font("Roboto", 1, 18)); // NOI18N
@@ -133,7 +135,7 @@ public class AdminScreen extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-        AddEmploye Pegawai = new AddEmploye();
+        EmployeConfiguration Pegawai = new EmployeConfiguration();
         Pegawai.setVisible(true);
         
         this.dispose();

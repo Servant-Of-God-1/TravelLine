@@ -4,9 +4,17 @@
  */
 package View.AdminFeature;
 
+import Controller.BusinessException;
+import Controller.ScheduleController;
+import Model.Schedule;
+import Util.DaftarUtil;
 import View.FrontUI.AdminScreen;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.ImageIcon;
-
+import javax.swing.JOptionPane;
+import Controller.RouteController;
+import Controller.VehicleController;
 /**
  *
  * @author USER
@@ -14,6 +22,9 @@ import javax.swing.ImageIcon;
 public class ScheduleListConfiguration extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ScheduleListConfiguration.class.getName());
+    private final ScheduleController controller = new ScheduleController();
+    private final RouteController routeController = new RouteController();
+    private final VehicleController vehicleController = new VehicleController();
 
     /**
      * Creates new form ScheduleList
@@ -23,6 +34,7 @@ public class ScheduleListConfiguration extends javax.swing.JFrame {
 	setLocationRelativeTo(null);
 	ImageIcon icon = new ImageIcon(getClass().getResource("/Image/Logo/TRAVELLINE.png"));
 	setIconImage(icon.getImage());
+        muatDaftar();
     }
 
     /**
@@ -93,6 +105,34 @@ public class ScheduleListConfiguration extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    /** Menampilkan seluruh jadwal sebagai daftar vertikal dengan tombol hapus di tiap baris. */
+    private void muatDaftar() {
+        List<DaftarUtil.Baris> baris = new ArrayList<>();
+        try {
+            for (Schedule jadwal : controller.daftar()) {
+                baris.add(new DaftarUtil.Baris(jadwal.getVehicleCode() + "  |  " + jadwal.getRouteName(),
+                        "Berangkat " + jadwal.getDepartureTime() + "  -  Estimasi " + jadwal.getEstimateTime(),
+                        () -> hapus(jadwal)));
+            }
+        } catch (BusinessException e) {
+            JOptionPane.showMessageDialog(rootPane, e.getMessage());
+        }
+        DaftarUtil.tampilkan(jScrollPane1, baris, "Belum ada jadwal");
+    }
+
+    private void hapus(Schedule jadwal) {
+        if (!DaftarUtil.konfirmasiHapus(rootPane, "Apakah yakin ingin menghapus jadwal " + jadwal.getVehicleCode()
+                + " (" + jadwal.getRouteName() + ", " + jadwal.getDepartureTime() + ")?")) {
+            return;
+        }
+        try {
+            controller.hapus(jadwal);
+        } catch (BusinessException e) {
+            JOptionPane.showMessageDialog(rootPane, e.getMessage());
+        }
+        muatDaftar();
+    }
+
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
         AdminScreen admin = new AdminScreen();
         admin.setVisible(true);
@@ -101,6 +141,19 @@ public class ScheduleListConfiguration extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        try {
+            if (routeController.namaRute().isEmpty()) {
+                JOptionPane.showMessageDialog(rootPane, "Belum ada rute. Tambahkan rute terlebih dahulu.");
+                return;
+            }
+            if (vehicleController.daftar().isEmpty()) {
+                JOptionPane.showMessageDialog(rootPane, "Belum ada kendaraan. Tambahkan kendaraan terlebih dahulu.");
+                return;
+            }
+        } catch (BusinessException e) {
+            JOptionPane.showMessageDialog(rootPane, e.getMessage());
+            return;
+        }
         AddSchedule jadwal = new AddSchedule();
         jadwal.setVisible(true);
 

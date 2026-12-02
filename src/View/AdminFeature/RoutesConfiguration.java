@@ -4,8 +4,16 @@
  */
 package View.AdminFeature;
 
+import Controller.BusinessException;
+import Controller.RouteController;
+import Model.Route;
+import Util.DaftarUtil;
+import Util.FormatUtil;
 import View.FrontUI.AdminScreen;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.ImageIcon;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -14,6 +22,7 @@ import javax.swing.ImageIcon;
 public class RoutesConfiguration extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RoutesConfiguration.class.getName());
+    private final RouteController controller = new RouteController();
 
     /**
      * Creates new form EmployeConfiguration
@@ -23,6 +32,7 @@ public class RoutesConfiguration extends javax.swing.JFrame {
 	setLocationRelativeTo(null);
 	ImageIcon icon = new ImageIcon(getClass().getResource("/Image/Logo/TRAVELLINE.png"));
 	setIconImage(icon.getImage());
+        muatDaftar();
     }
 
     /**
@@ -41,6 +51,7 @@ public class RoutesConfiguration extends javax.swing.JFrame {
         jButton5 = new javax.swing.JButton();
         jButton1 = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
+        jPanel2 = new javax.swing.JPanel();
         filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 5), new java.awt.Dimension(0, 5), new java.awt.Dimension(32767, 5));
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
@@ -87,11 +98,42 @@ public class RoutesConfiguration extends javax.swing.JFrame {
         jButton1.setText("Tambah Rute ?");
         jButton1.addActionListener(this::jButton1ActionPerformed);
         getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 770, 550, 60));
+
+        jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+        jScrollPane1.setViewportView(jPanel2);
+
         getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 100, 550, 660));
         getContentPane().add(filler2, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 830, 20, 30));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    /** Menampilkan seluruh rute sebagai daftar vertikal dengan tombol hapus di tiap baris. */
+    private void muatDaftar() {
+        List<DaftarUtil.Baris> baris = new ArrayList<>();
+        try {
+            for (Route rute : controller.daftar()) {
+                baris.add(new DaftarUtil.Baris(rute.getName(),
+                        "Jarak: " + FormatUtil.jarak(rute.getDistanceKm()) + "  |  Harga tiket: " + FormatUtil.rupiah(rute.getTicketPrice()),
+                        () -> hapus(rute)));
+            }
+        } catch (BusinessException e) {
+            JOptionPane.showMessageDialog(rootPane, e.getMessage());
+        }
+        DaftarUtil.tampilkan(jScrollPane1, baris, "Belum ada rute");
+    }
+
+    private void hapus(Route rute) {
+        if (!DaftarUtil.konfirmasiHapus(rootPane, "Apakah yakin ingin menghapus rute " + rute.getName() + "?")) {
+            return;
+        }
+        try {
+            controller.hapus(rute);
+        } catch (BusinessException e) {
+            JOptionPane.showMessageDialog(rootPane, e.getMessage());
+        }
+        muatDaftar();
+    }
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
         AdminScreen admin = new AdminScreen();
@@ -101,6 +143,12 @@ public class RoutesConfiguration extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        try {
+            controller.pastikanKonfigurasiTersedia();
+        } catch (BusinessException e) {
+            JOptionPane.showMessageDialog(rootPane, e.getMessage());
+            return;   // halaman AddRoutes tidak dibuka
+        }
         AddRoutes tambahrute = new AddRoutes();
         tambahrute.setVisible(true);
 
@@ -140,6 +188,7 @@ public class RoutesConfiguration extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     // End of variables declaration//GEN-END:variables
 }

@@ -5,8 +5,18 @@
 package View.CashierFeature;
 
 import PaymentOptionFeature.PaymentOptions;
+import Controller.BookingController;
+import Controller.BusinessException;
+import Model.Booking;
+import Util.FormatUtil;
 import View.FrontUI.CashierScreen;
+import java.awt.Desktop;
+import java.io.File;
+import java.io.IOException;
 import javax.swing.ImageIcon;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import static javax.swing.JOptionPane.showMessageDialog;
 
 /**
  *
@@ -15,6 +25,8 @@ import javax.swing.ImageIcon;
 public class PriceInput extends javax.swing.JFrame {
     
     PaymentOptions bayar = new PaymentOptions();
+    private final BookingController controller = new BookingController();
+    private Booking pemesanan;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PriceInput.class.getName());
 
     /**
@@ -29,6 +41,23 @@ public class PriceInput extends javax.swing.JFrame {
         jTextField3.setVisible(false);
         jLabel8.setVisible(false);
         jLabel9.setVisible(false);
+        // Kembalian dihitung langsung saat kasir mengetik uang yang diterima.
+        jTextField4.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                hitungKembalian();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                hitungKembalian();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                hitungKembalian();
+            }
+        });
     }
 
     /**
@@ -44,7 +73,6 @@ public class PriceInput extends javax.swing.JFrame {
         jLabel1 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jButton5 = new javax.swing.JButton();
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jTextField2 = new javax.swing.JTextField();
@@ -89,24 +117,15 @@ public class PriceInput extends javax.swing.JFrame {
         jPanel1.setBackground(new java.awt.Color(51, 153, 255));
         jPanel1.setForeground(new java.awt.Color(255, 255, 255));
 
-        jButton5.setIcon(new javax.swing.ImageIcon("C:\\Users\\USER\\Downloads\\icons8-home-30.png")); // NOI18N
-        jButton5.addActionListener(this::jButton5ActionPerformed);
-
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(526, Short.MAX_VALUE)
-                .addComponent(jButton5, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(14, 14, 14))
+            .addGap(0, 600, Short.MAX_VALUE)
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(16, Short.MAX_VALUE)
-                .addComponent(jButton5, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(14, 14, 14))
+            .addGap(0, 90, Short.MAX_VALUE)
         );
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 600, 90));
@@ -180,10 +199,11 @@ public class PriceInput extends javax.swing.JFrame {
 
         jButton1.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jButton1.setText("OK");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
         getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 560, -1, -1));
 
         jLabel14.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jLabel14.setText("Waktu");
+        jLabel14.setText("Jam Keberangkatan");
         getContentPane().add(jLabel14, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 260, -1, -1));
 
         jTextField9.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
@@ -192,16 +212,42 @@ public class PriceInput extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    /** Menampilkan data pemesanan dari BookTicketsLive; biaya = harga tiket rute * jumlah kursi. */
+    public void setPemesanan(Booking pemesanan) {
+        this.pemesanan = pemesanan;
+        jTextField7.setText(pemesanan.getRouteName());
+        jTextField8.setText(pemesanan.getVehicleCode());
+        jTextField2.setText(pemesanan.getPassengerName());
+        jTextField9.setText(pemesanan.getTravelDate().format(FormatUtil.FORMAT_TANGGAL) + " " + pemesanan.getDepartureTime());
+        jTextField6.setText(BookingController.daftarKursi(pemesanan.getSeats()));
+        jTextField5.setText(FormatUtil.rupiah(pemesanan.getTotalPrice()));
+    }
+
+    private void hitungKembalian() {
+        if (pemesanan == null) {
+            return;
+        }
+        try {
+            long kembalian = BookingController.hitungKembalian(pemesanan.getTotalPrice(), FormatUtil.parseUang(jTextField4.getText()));
+            jTextField3.setText(kembalian >= 0 ? FormatUtil.rupiah(kembalian) : "Kurang " + FormatUtil.rupiah(-kembalian));
+        } catch (NumberFormatException e) {
+            jTextField3.setText("");
+        }
+    }
+
+    private void bukaStruk(File struk) {
+        if (struk != null && Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+            try {
+                Desktop.getDesktop().open(struk);
+            } catch (IOException | RuntimeException e) {
+                // struk tetap tersimpan; lokasinya sudah ditampilkan di pesan
+            }
+        }
+    }
     private void jTextField4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField4ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField4ActionPerformed
-
-    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-        CashierScreen kasir = new CashierScreen();
-        kasir.setVisible(true);
-    
-        this.dispose();  
-    }//GEN-LAST:event_jButton5ActionPerformed
 
     public void pemeriksaan() {
         if (bayar != null){
@@ -228,7 +274,7 @@ public class PriceInput extends javax.swing.JFrame {
             else if (pilihan.equals("Transfer"))
             {
                 pemeriksaan();
-                bayar.jLabel1.setIcon(new ImageIcon(getClass().getResource("")));
+                bayar.jLabel1.setIcon(new ImageIcon(getClass().getResource("/Image/PaymentOption/TransferBank.png")));
                 jLabel8.setVisible(false);
                 jLabel9.setVisible(false);
                 jTextField3.setVisible(false);
@@ -265,6 +311,37 @@ public class PriceInput extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_jComboBox4ActionPerformed
 
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        if (pemesanan == null) {
+            showMessageDialog(rootPane, "Data pemesanan belum ada. Silakan mulai dari halaman pemesanan tiket.");
+            return;
+        }
+        String metode = String.valueOf(jComboBox4.getSelectedItem());
+        try {
+            controller.simpanPembayaran(pemesanan, metode, jTextField4.getText());
+        } catch (BusinessException e) {
+            showMessageDialog(rootPane, e.getMessage());
+            return;
+        }
+        StringBuilder pesan = new StringBuilder("Pembayaran berhasil disimpan.");
+        if (BookingController.METODE_TUNAI.equals(metode)) {
+            jTextField3.setText(FormatUtil.rupiah(pemesanan.getChangeAmount()));
+            pesan.append("\nKembalian: ").append(FormatUtil.rupiah(pemesanan.getChangeAmount()));
+        }
+        File struk = null;
+        try {
+            struk = controller.cetakStruk(pemesanan);
+            pesan.append("\nStruk PDF: ").append(struk.getAbsolutePath());
+        } catch (BusinessException e) {
+            pesan.append("\n").append(e.getMessage());
+        }
+        showMessageDialog(rootPane, pesan.toString());
+        bukaStruk(struk);
+        bayar.dispose();
+        new CashierScreen().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_jButton1ActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -293,7 +370,6 @@ public class PriceInput extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.Box.Filler filler1;
     private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton5;
     private javax.swing.JComboBox<String> jComboBox4;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
@@ -308,13 +384,13 @@ public class PriceInput extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JTextField jTextField2;
+    public javax.swing.JTextField jTextField2;
     private javax.swing.JTextField jTextField3;
     private javax.swing.JTextField jTextField4;
     private javax.swing.JTextField jTextField5;
-    private javax.swing.JTextField jTextField6;
-    private javax.swing.JTextField jTextField7;
-    private javax.swing.JTextField jTextField8;
-    private javax.swing.JTextField jTextField9;
+    public javax.swing.JTextField jTextField6;
+    public javax.swing.JTextField jTextField7;
+    public javax.swing.JTextField jTextField8;
+    public javax.swing.JTextField jTextField9;
     // End of variables declaration//GEN-END:variables
 }

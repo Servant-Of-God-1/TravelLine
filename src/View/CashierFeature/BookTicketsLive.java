@@ -4,9 +4,23 @@
  */
 package View.CashierFeature;
 
+import Controller.BookingController;
+import Controller.BusinessException;
+import Model.Booking;
+import Model.Schedule;
+import Util.FormatUtil;
 import View.FrontUI.CashierScreen;
 import java.awt.Color;
+import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Set;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JSpinner.DateEditor;
+import static javax.swing.JOptionPane.showMessageDialog;
 
 /**
  *
@@ -15,6 +29,11 @@ import javax.swing.ImageIcon;
 public class BookTicketsLive extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(BookTicketsLive.class.getName());
+    private static final Color WARNA_KOSONG = new Color(0, 0x99, 0);
+    private final BookingController controller = new BookingController();
+    private List<Schedule> jadwalTersedia = new ArrayList<>();
+    private Schedule jadwalTerpilih;
+    private boolean memuat = false;
 
     /**
      * Creates new form BookTicketsLive
@@ -41,6 +60,21 @@ public class BookTicketsLive extends javax.swing.JFrame {
 	setLocationRelativeTo(null);
 	ImageIcon icon = new ImageIcon(getClass().getResource("/Image/Logo/TRAVELLINE.png"));
 	setIconImage(icon.getImage());
+
+        jSpinner2.setEditor(new DateEditor(jSpinner2, "dd-MM-yyyy"));
+        jSpinner1.setEditor(new DateEditor(jSpinner1, "HH:mm"));
+        try {
+            for (String rute : controller.namaRute()) {
+                jComboBox2.addItem(rute);
+            }
+        } catch (BusinessException e) {
+            showMessageDialog(rootPane, e.getMessage());
+        }
+        // Daftar kendaraan mengikuti rute, tanggal, dan jam keberangkatan yang dipilih.
+        jComboBox2.addActionListener(e -> muatKendaraan());
+        jSpinner1.addChangeListener(e -> muatKendaraan());
+        jSpinner2.addChangeListener(e -> muatKendaraan());
+        muatKendaraan();
     }
 
     /**
@@ -63,7 +97,6 @@ public class BookTicketsLive extends javax.swing.JFrame {
         jLabel6 = new javax.swing.JLabel();
         jComboBox1 = new javax.swing.JComboBox<>();
         jComboBox2 = new javax.swing.JComboBox<>();
-        jComboBox3 = new javax.swing.JComboBox<>();
         kursi3 = new javax.swing.JButton();
         kursi5 = new javax.swing.JButton();
         kursi4 = new javax.swing.JButton();
@@ -84,6 +117,9 @@ public class BookTicketsLive extends javax.swing.JFrame {
         jLabel8 = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         jTextField2 = new javax.swing.JTextField();
+        jLabel10 = new javax.swing.JLabel();
+        jSpinner1 = new javax.swing.JSpinner();
+        jSpinner2 = new javax.swing.JSpinner();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         setUndecorated(true);
@@ -132,24 +168,22 @@ public class BookTicketsLive extends javax.swing.JFrame {
 
         jLabel2.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jLabel2.setText("Rute");
-        getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 510, -1, -1));
+        getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 450, -1, -1));
 
         jLabel5.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jLabel5.setText("Waktu");
-        getContentPane().add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 630, -1, -1));
+        jLabel5.setText("Tanggal");
+        getContentPane().add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 510, -1, -1));
 
         jLabel6.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jLabel6.setText("Kode Kendaraan");
-        getContentPane().add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 570, -1, -1));
+        getContentPane().add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 630, -1, -1));
 
         jComboBox1.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        getContentPane().add(jComboBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 570, 320, -1));
+        jComboBox1.addActionListener(this::jComboBox1ActionPerformed);
+        getContentPane().add(jComboBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 630, 320, -1));
 
         jComboBox2.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        getContentPane().add(jComboBox2, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 510, 320, -1));
-
-        jComboBox3.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        getContentPane().add(jComboBox3, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 630, 320, -1));
+        getContentPane().add(jComboBox2, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 450, 320, -1));
 
         kursi3.setBackground(new java.awt.Color(0, 153, 0));
         kursi3.setFont(new java.awt.Font("Roboto", 1, 18)); // NOI18N
@@ -264,18 +298,121 @@ public class BookTicketsLive extends javax.swing.JFrame {
         jLabel7.setIcon(new javax.swing.ImageIcon("C:\\Users\\USER\\Downloads\\Desain tanpa judul (4).png")); // NOI18N
         getContentPane().add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 100, -1, 690));
 
-        jLabel8.setText("jLabel8");
-        getContentPane().add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 100, 550, 310));
+        jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/UIImage/1.png"))); // NOI18N
+        getContentPane().add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 100, 550, 270));
 
         jLabel12.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jLabel12.setText("Nama Penumpang");
-        getContentPane().add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 450, -1, -1));
+        getContentPane().add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 390, -1, -1));
 
         jTextField2.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        getContentPane().add(jTextField2, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 450, 320, -1));
+        getContentPane().add(jTextField2, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 390, 320, -1));
+
+        jLabel10.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jLabel10.setText("Jam Keberangkatan");
+        getContentPane().add(jLabel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 570, -1, -1));
+
+        jSpinner1.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jSpinner1.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(), null, null, java.util.Calendar.HOUR_OF_DAY));
+        jSpinner1.setEditor(new javax.swing.JSpinner.DateEditor(jSpinner1, "HH:mm"));
+        getContentPane().add(jSpinner1, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 570, 320, -1));
+
+        jSpinner2.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jSpinner2.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(), null, null, java.util.Calendar.HOUR_OF_DAY));
+        jSpinner2.setEditor(new javax.swing.JSpinner.DateEditor(jSpinner2, "dd/MM/yyyy"));
+        getContentPane().add(jSpinner2, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 510, 320, -1));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private JButton[] daftarKursi() {
+        return new JButton[]{kursi1, kursi2, kursi3, kursi4, kursi5, kursi6, kursi7, kursi8,
+            kursi9, kursi10, kursi11, kursi12, kursi13, kursi14, kursi15};
+    }
+
+    private java.time.LocalDate tanggal() {
+        try {
+            jSpinner2.commitEdit();
+        } catch (ParseException ignored) {
+            // memakai nilai terakhir yang valid
+        }
+        return FormatUtil.tanggalDariDate((Date) jSpinner2.getValue());
+    }
+
+    private String jam() {
+        try {
+            jSpinner1.commitEdit();
+        } catch (ParseException ignored) {
+            // memakai nilai terakhir yang valid
+        }
+        return FormatUtil.jamDariDate((Date) jSpinner1.getValue());
+    }
+
+    /** Mengisi pilihan kode kendaraan: hanya yang melayani rute dan jam itu dan kursinya belum penuh pada tanggal tersebut. */
+    private void muatKendaraan() {
+        if (memuat) {
+            return;
+        }
+        memuat = true;
+        try {
+            jadwalTersedia = controller.jadwalTersedia((String) jComboBox2.getSelectedItem(), jam(), tanggal());
+            DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
+            for (Schedule jadwal : jadwalTersedia) {
+                model.addElement(jadwal.getVehicleCode());
+            }
+            jComboBox1.setModel(model);
+        } catch (BusinessException e) {
+            jadwalTersedia = new ArrayList<>();
+            jComboBox1.setModel(new DefaultComboBoxModel<>());
+            showMessageDialog(rootPane, e.getMessage());
+        } finally {
+            memuat = false;
+        }
+        perbaruiKursi();
+    }
+
+    /** Menampilkan denah kursi kendaraan terpilih: merah = sudah terisi, hijau = kosong, biru = dipilih. */
+    private void perbaruiKursi() {
+        if (memuat) {
+            return;
+        }
+        String kode = (String) jComboBox1.getSelectedItem();
+        jadwalTerpilih = null;
+        for (Schedule jadwal : jadwalTersedia) {
+            if (jadwal.getVehicleCode().equals(kode)) {
+                jadwalTerpilih = jadwal;
+            }
+        }
+        JButton[] semuaKursi = daftarKursi();
+        if (jadwalTerpilih == null) {
+            for (JButton kursi : semuaKursi) {
+                kursi.setVisible(false);
+            }
+            jLabel9.setVisible(false);
+            return;
+        }
+        Set<Integer> terisi;
+        try {
+            terisi = controller.kursiTerisi(jadwalTerpilih.getId(), tanggal());
+        } catch (BusinessException e) {
+            showMessageDialog(rootPane, e.getMessage());
+            return;
+        }
+        for (int i = 0; i < semuaKursi.length; i++) {
+            semuaKursi[i].setBackground(terisi.contains(i + 1) ? Color.RED : WARNA_KOSONG);
+            semuaKursi[i].setVisible(true);
+        }
+        jLabel9.setText(kode);
+        jLabel9.setVisible(true);
+    }
+
+    /** Kursi merah (terisi) tidak bisa dipilih; kursi kosong bergantian antara hijau dan biru (dipilih). */
+    private void klikKursi(JButton kursi) {
+        if (Color.RED.equals(kursi.getBackground())) {
+            return;
+        }
+        kursi.setBackground(Color.BLUE.equals(kursi.getBackground()) ? WARNA_KOSONG : Color.BLUE);
+    }
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
         CashierScreen kasir = new CashierScreen();
@@ -285,128 +422,90 @@ public class BookTicketsLive extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
+        try {
+            if (jComboBox2.getSelectedItem() == null) {
+                throw new BusinessException("Harap Pilih Rute Terlebih Dahulu");
+            }
+            List<Integer> kursiDipilih = new ArrayList<>();
+            JButton[] semuaKursi = daftarKursi();
+            for (int i = 0; i < semuaKursi.length; i++) {
+                if (semuaKursi[i].isVisible() && Color.BLUE.equals(semuaKursi[i].getBackground())) {
+                    kursiDipilih.add(i + 1);
+                }
+            }
+            Booking pesanan = controller.buatPemesanan(jTextField2.getText(), jadwalTerpilih, tanggal(), kursiDipilih);
+            PriceInput pemasukan = new PriceInput();
+            pemasukan.setPemesanan(pesanan);
+            pemasukan.setVisible(true);
+            this.dispose();
+        } catch (BusinessException e) {
+            showMessageDialog(rootPane, e.getMessage());
+        }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void kursi3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi3ActionPerformed
-        if (kursi3.getBackground().equals(Color.RED)) {
-            kursi3.setEnabled(false);
-            return;
-        }
-        kursi3.setBackground(Color.BLUE);
+        klikKursi(kursi3);
     }//GEN-LAST:event_kursi3ActionPerformed
 
     private void kursi5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi5ActionPerformed
-        if (kursi5.getBackground().equals(Color.RED)) {
-            kursi5.setEnabled(false);
-            return;
-        }
-        kursi5.setBackground(Color.BLUE);
+        klikKursi(kursi5);
     }//GEN-LAST:event_kursi5ActionPerformed
 
     private void kursi6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi6ActionPerformed
-        if (kursi6.getBackground().equals(Color.RED)) {
-            kursi6.setEnabled(false);
-            return;
-        }
-        kursi6.setBackground(Color.BLUE);
+        klikKursi(kursi6);
     }//GEN-LAST:event_kursi6ActionPerformed
 
     private void kursi10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi10ActionPerformed
-        if (kursi10.getBackground().equals(Color.RED)) {
-            kursi10.setEnabled(false);
-            return;
-        }
-        kursi10.setBackground(Color.BLUE);
+        klikKursi(kursi10);
     }//GEN-LAST:event_kursi10ActionPerformed
 
     private void kursi15ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi15ActionPerformed
-        if (kursi15.getBackground().equals(Color.RED)) {
-            kursi15.setEnabled(false);
-            return;
-        }
-        kursi15.setBackground(Color.BLUE);
+        klikKursi(kursi15);
     }//GEN-LAST:event_kursi15ActionPerformed
 
     private void kursi1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi1ActionPerformed
-        if (kursi1.getBackground().equals(Color.RED)) {
-            kursi1.setEnabled(false);
-            return;
-        }
-        kursi1.setBackground(Color.BLUE);
+        klikKursi(kursi1);
     }//GEN-LAST:event_kursi1ActionPerformed
 
     private void kursi2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi2ActionPerformed
-        if (kursi2.getBackground().equals(Color.RED)) {
-            kursi2.setEnabled(false);
-            return;
-        }
-        kursi2.setBackground(Color.BLUE);
+        klikKursi(kursi2);
     }//GEN-LAST:event_kursi2ActionPerformed
 
     private void kursi4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi4ActionPerformed
-        if (kursi4.getBackground().equals(Color.RED)) {
-            kursi4.setEnabled(false);
-            return;
-        }
-        kursi4.setBackground(Color.BLUE);
+        klikKursi(kursi4);
     }//GEN-LAST:event_kursi4ActionPerformed
 
     private void kursi7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi7ActionPerformed
-        if (kursi7.getBackground().equals(Color.RED)) {
-            kursi7.setEnabled(false);
-            return;
-        }
-        kursi7.setBackground(Color.BLUE);
+        klikKursi(kursi7);
     }//GEN-LAST:event_kursi7ActionPerformed
 
     private void kursi8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi8ActionPerformed
-        if (kursi8.getBackground().equals(Color.RED)) {
-            kursi8.setEnabled(false);
-            return;
-        }
-        kursi8.setBackground(Color.BLUE);
+        klikKursi(kursi8);
     }//GEN-LAST:event_kursi8ActionPerformed
 
     private void kursi9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi9ActionPerformed
-       if (kursi9.getBackground().equals(Color.RED)) {
-            kursi9.setEnabled(false);
-            return;
-        }
-        kursi9.setBackground(Color.BLUE);
+        klikKursi(kursi9);
     }//GEN-LAST:event_kursi9ActionPerformed
 
     private void kursi11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi11ActionPerformed
-        if (kursi11.getBackground().equals(Color.RED)) {
-            kursi11.setEnabled(false);
-            return;
-        }
-        kursi11.setBackground(Color.BLUE);
+        klikKursi(kursi11);
     }//GEN-LAST:event_kursi11ActionPerformed
 
     private void kursi12ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi12ActionPerformed
-        if (kursi12.getBackground().equals(Color.RED)) {
-            kursi12.setEnabled(false);
-            return;
-        }
-        kursi12.setBackground(Color.BLUE);
+        klikKursi(kursi12);
     }//GEN-LAST:event_kursi12ActionPerformed
 
     private void kursi13ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi13ActionPerformed
-        if (kursi13.getBackground().equals(Color.RED)) {
-            kursi13.setEnabled(false);
-            return;
-        }
-        kursi13.setBackground(Color.BLUE);
+        klikKursi(kursi13);
     }//GEN-LAST:event_kursi13ActionPerformed
 
     private void kursi14ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kursi14ActionPerformed
-       if (kursi14.getBackground().equals(Color.RED)) {
-            kursi14.setEnabled(false);
-            return;
-        }
-        kursi14.setBackground(Color.BLUE);
+        klikKursi(kursi14);
     }//GEN-LAST:event_kursi14ActionPerformed
+
+    private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
+        perbaruiKursi();
+    }//GEN-LAST:event_jComboBox1ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -438,8 +537,8 @@ public class BookTicketsLive extends javax.swing.JFrame {
     private javax.swing.JButton jButton5;
     private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JComboBox<String> jComboBox2;
-    private javax.swing.JComboBox<String> jComboBox3;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -450,6 +549,8 @@ public class BookTicketsLive extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JSpinner jSpinner1;
+    private javax.swing.JSpinner jSpinner2;
     private javax.swing.JTextField jTextField2;
     private javax.swing.JButton kursi1;
     private javax.swing.JButton kursi10;

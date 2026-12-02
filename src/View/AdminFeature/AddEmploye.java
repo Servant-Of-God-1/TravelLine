@@ -4,6 +4,8 @@
  */
 package View.AdminFeature;
 
+import Controller.BusinessException;
+import Controller.EmployeeController;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import static javax.swing.JOptionPane.showMessageDialog;
@@ -15,7 +17,7 @@ import static javax.swing.JOptionPane.showOptionDialog;
  */
 public class AddEmploye extends javax.swing.JFrame {
 
-EmployeConfiguration karyawan = new EmployeConfiguration();
+private final EmployeeController controller = new EmployeeController();
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddEmploye.class.getName());
 
@@ -24,9 +26,9 @@ EmployeConfiguration karyawan = new EmployeConfiguration();
      */
     public AddEmploye() {
         initComponents();
-	setLocationRelativeTo(null);
-	ImageIcon icon = new ImageIcon(getClass().getResource("/Image/Logo/TRAVELLINE.png"));
-	setIconImage(icon.getImage());
+        setLocationRelativeTo(null);
+        ImageIcon icon = new ImageIcon(getClass().getResource("/Image/Logo/TRAVELLINE.png"));
+        setIconImage(icon.getImage());
     }
 
     /**
@@ -110,6 +112,7 @@ EmployeConfiguration karyawan = new EmployeConfiguration();
         getContentPane().add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 210, -1, -1));
 
         jButton1.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/ButtonIcon/visibility.png"))); // NOI18N
         jButton1.addActionListener(this::jButton1ActionPerformed);
         getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 210, 40, 40));
 
@@ -122,6 +125,7 @@ EmployeConfiguration karyawan = new EmployeConfiguration();
         getContentPane().add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 260, -1, -1));
 
         jButton2.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
+        jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/ButtonIcon/visibility.png"))); // NOI18N
         jButton2.addActionListener(this::jButton2ActionPerformed);
         getContentPane().add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 260, 40, 40));
 
@@ -130,7 +134,7 @@ EmployeConfiguration karyawan = new EmployeConfiguration();
         getContentPane().add(jPasswordField2, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 260, 340, -1));
 
         jButton3.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jButton3.setText("Tambah");
+        jButton3.setText("OK");
         jButton3.addActionListener(this::jButton3ActionPerformed);
         getContentPane().add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 320, -1, -1));
         getContentPane().add(filler1, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 360, 180, 30));
@@ -162,22 +166,28 @@ EmployeConfiguration karyawan = new EmployeConfiguration();
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         if (jPasswordField1.getEchoChar() != (char)0) {
             jPasswordField1.setEchoChar((char)0);
+            jButton1.setIcon(new ImageIcon(getClass().getResource("/Image/ButtonIcon/not-visible.png")));
             return;
         }
         else {
             jPasswordField1.setEchoChar((char)'*');
+            jButton1.setIcon(new ImageIcon(getClass().getResource("/Image/ButtonIcon/visibility.png")));
             return;
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-        karyawan.setVisible(true);
+        new EmployeConfiguration().setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         if (jTextField1.getText().isEmpty()) {
             showMessageDialog(rootPane, "Harap Masukkan Username Terlebih Dahulu");
+            return;
+        }
+        if (EmployeeController.peranDariLabel(String.valueOf(jComboBox3.getSelectedItem())) == null) {
+            showMessageDialog(rootPane, "Harap Pilih Profesi Terlebih Dahulu");
             return;
         }
         if (jPasswordField1.getPassword().length == 0 || jPasswordField2.getPassword().length == 0) {
@@ -188,8 +198,15 @@ EmployeConfiguration karyawan = new EmployeConfiguration();
             Object[] pilihan = {"Ya", "Tidak"};
             int hasil = showOptionDialog(rootPane, "Apakah yakin ingin menambahkan karyawan?", "Konfirmasi", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, pilihan, pilihan);
             if (hasil == JOptionPane.YES_OPTION) {
+                try {
+                    controller.tambah(jTextField1.getText(), String.valueOf(jComboBox3.getSelectedItem()),
+                            jPasswordField1.getPassword(), jPasswordField2.getPassword());
+                } catch (BusinessException e) {
+                    showMessageDialog(rootPane, e.getMessage());
+                    return;
+                }
                 showMessageDialog(rootPane, "Karyawan berhasil ditambahkan!");
-                karyawan.setVisible(true);
+                new EmployeConfiguration().setVisible(true);
                 this.dispose();
             }
         }

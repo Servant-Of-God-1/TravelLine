@@ -4,10 +4,16 @@
  */
 package View.CashierFeature;
 
+import Controller.BusinessException;
+import Controller.PriceConfigController;
+import Model.PriceConfig;
+import Util.FormatUtil;
 import View.FrontUI.CashierScreen;
+import java.text.ParseException;
 import java.awt.event.KeyAdapter;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
+import javax.swing.JSpinner;
 import static javax.swing.JOptionPane.showMessageDialog;
 import static javax.swing.JOptionPane.showOptionDialog;
 import javax.swing.JSpinner.NumberEditor;
@@ -20,16 +26,15 @@ import javax.swing.SpinnerNumberModel;
 public class PriceConfiguration extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PriceConfiguration.class.getName());
+    private final PriceConfigController controller = new PriceConfigController();
     
     // Tambahkan parameter String formatSpinner1
-    private void setupSpinner(String formatSpinner1) {
-    
+    private void setupSpinner(String formatSpinner1, String formatSpinner2) {
     // Gunakan parameter untuk jSpinner1
     NumberEditor editor1 = new NumberEditor(jSpinner1, formatSpinner1);
     jSpinner1.setEditor(editor1);
-    
     // Sisanya tetap sama
-    NumberEditor editor2 = new NumberEditor(jSpinner2, "#,##0");
+    NumberEditor editor2 = new NumberEditor(jSpinner2, formatSpinner2);
     jSpinner2.setEditor(editor2);
     
     NumberEditor editor4 = new NumberEditor(jSpinner4, "#,##0");
@@ -60,12 +65,10 @@ public class PriceConfiguration extends javax.swing.JFrame {
 	setLocationRelativeTo(null);
 	ImageIcon icon = new ImageIcon(getClass().getResource("/Image/Logo/TRAVELLINE.png"));
 	setIconImage(icon.getImage());
-        NumberEditor khusus = new NumberEditor(jSpinner1, "0.0");
+        NumberEditor khusus = new NumberEditor(jSpinner1, "0");
         jSpinner1.setEditor(khusus);
-        setupSpinner("0.0");
+        setupSpinner("0", "#,##0");
 }
-
-
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -78,7 +81,6 @@ public class PriceConfiguration extends javax.swing.JFrame {
 
         jPanel1 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        jButton5 = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
@@ -103,9 +105,6 @@ public class PriceConfiguration extends javax.swing.JFrame {
         jLabel4.setFont(new java.awt.Font("Roboto", 1, 18)); // NOI18N
         jLabel4.setText("Konsumen Puas, Kami Senang");
 
-        jButton5.setIcon(new javax.swing.ImageIcon("C:\\Users\\USER\\Downloads\\icons8-home-30.png")); // NOI18N
-        jButton5.addActionListener(this::jButton5ActionPerformed);
-
         jLabel3.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jLabel3.setText("TravelLine");
 
@@ -123,9 +122,7 @@ public class PriceConfiguration extends javax.swing.JFrame {
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel4))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 323, Short.MAX_VALUE)
-                .addComponent(jButton5, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(16, 16, 16))
+                .addContainerGap(399, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -133,7 +130,6 @@ public class PriceConfiguration extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton5, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -143,20 +139,20 @@ public class PriceConfiguration extends javax.swing.JFrame {
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 740, -1));
 
-        jLabel2.setIcon(new javax.swing.ImageIcon("C:\\Users\\USER\\Downloads\\Gambar Baru\\12.png")); // NOI18N
+        jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/13.png"))); // NOI18N
         getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 130, 160, 150));
 
         jLabel5.setIcon(new javax.swing.ImageIcon("D:\\TUGAS BESAR AKHIR PBO\\TravelLine\\src\\Image\\InputPriceConfiguration\\1.png")); // NOI18N
         getContentPane().add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 130, 160, 150));
 
-        jLabel7.setIcon(new javax.swing.ImageIcon("C:\\Users\\USER\\Downloads\\Gambar Baru\\6.png")); // NOI18N
+        jLabel7.setIcon(new javax.swing.ImageIcon("C:\\Users\\USER\\Downloads\\TravelLine\\src\\Image\\InputPriceConfiguration\\6.png")); // NOI18N
         getContentPane().add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 130, 160, 150));
 
-        jLabel8.setIcon(new javax.swing.ImageIcon("C:\\Users\\USER\\Downloads\\Gambar Baru\\2.png")); // NOI18N
+        jLabel8.setIcon(new javax.swing.ImageIcon("C:\\Users\\USER\\Downloads\\TravelLine\\src\\Image\\InputPriceConfiguration\\2.png")); // NOI18N
         getContentPane().add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 130, 160, 150));
 
         jSpinner1.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jSpinner1.setModel(new javax.swing.SpinnerNumberModel(0.0f, 0.0f, null, 1.0f));
+        jSpinner1.setModel(new javax.swing.SpinnerNumberModel(0, 0, null, 1));
         getContentPane().add(jSpinner1, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 300, 160, -1));
 
         jSpinner2.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
@@ -172,28 +168,41 @@ public class PriceConfiguration extends javax.swing.JFrame {
         getContentPane().add(jSpinner5, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 300, 160, -1));
 
         jButton1.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jButton1.setText("jButton1");
+        jButton1.setText("OK");
         jButton1.addActionListener(this::jButton1ActionPerformed);
-        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 360, -1, -1));
+        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 360, -1, -1));
         getContentPane().add(filler1, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 410, 70, 30));
 
         jLabel14.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jLabel14.setText("Biaya Operasional / Minggu");
-        getContentPane().add(jLabel14, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 90, -1, -1));
+        getContentPane().add(jLabel14, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 90, 710, -1));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-    CashierScreen kasir = new CashierScreen();
-    kasir.setVisible(true);
-    
-    this.dispose();
-    }//GEN-LAST:event_jButton5ActionPerformed
-
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        try {
+            langkahBerikutnya();
+        } catch (BusinessException e) {
+            showMessageDialog(rootPane, e.getMessage());
+        }
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    /** Membaca nilai spinner (termasuk teks yang baru diketik dan belum di-commit). */
+    private double nilai(JSpinner spinner) {
+        try {
+            spinner.commitEdit();
+        } catch (ParseException ignored) {
+            // memakai nilai terakhir yang valid
+        }
+        return ((Number) spinner.getValue()).doubleValue();
+    }
+
+    /** Satu kali tekan OK: simpan isian langkah ini ke controller lalu pindah ke langkah berikutnya (atau simpan di langkah terakhir). */
+    private void langkahBerikutnya() {
     Object[] pilihan = {"Ya", "Tidak"};
     if (((ImageIcon) jLabel5.getIcon()).getDescription().endsWith("1.png")) {
+        controller.isiMingguan(nilai(jSpinner2), nilai(jSpinner1), nilai(jSpinner4), nilai(jSpinner5));
         int hasil = showOptionDialog(rootPane, "Apakah yakin data ini sudah benar", "Konfirmasi", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, pilihan, pilihan);
         if (hasil == JOptionPane.YES_OPTION) {
             showMessageDialog(rootPane, "Harap Masukkan data biaya operasional / bulan");
@@ -202,39 +211,91 @@ public class PriceConfiguration extends javax.swing.JFrame {
             jSpinner2.setModel(new SpinnerNumberModel(10000000d, 10000000d, null, 10000d));     
             jSpinner4.setModel(new SpinnerNumberModel(100000d, 100000d, null, 10000d)); 
             jSpinner5.setModel(new SpinnerNumberModel(100000d, 100000d, null, 10000d)); 
-            NumberEditor khusus = new NumberEditor(jSpinner1, "#,##0");
-            jSpinner1.setEditor(khusus);
-            setupSpinner("#,##0");
-            jLabel4.setText("Biaya Operasional / Bulan");
+            setupSpinner("#,##0", "#,##0");
+            jLabel14.setText("Biaya Operasional / Bulan");
             // Gambar
             jLabel5.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/7.png")));
             jLabel2.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/8.png")));
             jLabel7.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/4.png")));
-            jLabel8.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/2.png")));
+            jLabel8.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/12.png")));
             return;
         } 
     }
     else if (((ImageIcon) jLabel5.getIcon()).getDescription().endsWith("7.png")) {
+       controller.isiBulanan(nilai(jSpinner2), nilai(jSpinner1), nilai(jSpinner4), nilai(jSpinner5));
        int hasil = showOptionDialog(rootPane, "Apakah yakin data ini sudah benar", "Konfirmasi", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, pilihan, pilihan);
         if (hasil == JOptionPane.YES_OPTION) {
             showMessageDialog(rootPane, "Harap Masukkan data biaya operasional / 6 bulan");
             // SetModel
-            jSpinner2.setVisible(false);     
+            jSpinner1.setVisible(false);     
             jSpinner4.setVisible(false); 
             jSpinner5.setVisible(false); 
-            NumberEditor khusus = new NumberEditor(jSpinner1, "#,##0");
-            jSpinner1.setEditor(khusus);
-            setupSpinner("#,##0");
-            jLabel4.setText("Biaya Operasional / 6 Bulan");
+            jLabel14.setText("Biaya Operasional / 6 Bulan");
+            jSpinner2.setModel(new SpinnerNumberModel(1000000d, 1000000d, null, 10000d));
+            setupSpinner("#,##0", "#,##0");
             // Gambar
-            jLabel5.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/7.png")));
+            jLabel5.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/10.png")));
             jLabel2.setVisible(false);
             jLabel7.setVisible(false);
             jLabel8.setVisible(false);
             return;
         }
-    }// TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }
+    else if (((ImageIcon) jLabel5.getIcon()).getDescription().endsWith("10.png")) {
+        controller.isiEnamBulanan(nilai(jSpinner2));
+        int hasil = showOptionDialog(rootPane, "Apakah yakin data ini sudah benar", "Konfirmasi", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, pilihan, pilihan);
+        if (hasil == JOptionPane.YES_OPTION) {
+            showMessageDialog(rootPane, "Harap Masukkan data biaya operasional / tahun");
+            // SetModel
+            jSpinner2.setVisible(true);     
+            jSpinner4.setVisible(true);
+            jSpinner1.setVisible(true);
+            jSpinner1.setModel(new SpinnerNumberModel(1000000d, 1000000d, null, 10000d));
+            jSpinner2.setModel(new SpinnerNumberModel(1000000d, 1000000d, null, 10000d));     
+            jSpinner4.setModel(new SpinnerNumberModel(10000d, 10000d, null, 1000d)); 
+            setupSpinner("#,##0", "#,##0");
+            jLabel14.setText("Biaya Operasional / Tahun");
+            // Gambar
+            jLabel5.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/9.png")));
+            jLabel2.setVisible(true);
+            jLabel7.setVisible(true);
+            jLabel2.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/5.png")));
+            jLabel7.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/11.png")));
+            return;
+        } 
+    }
+    else if (((ImageIcon) jLabel5.getIcon()).getDescription().endsWith("9.png")) {
+        controller.isiTahunan(nilai(jSpinner2), nilai(jSpinner1), nilai(jSpinner4));
+        int hasil = showOptionDialog(rootPane, "Apakah yakin data ini sudah benar", "Konfirmasi", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, pilihan, pilihan);
+        if (hasil == JOptionPane.YES_OPTION) {
+            showMessageDialog(rootPane, "Harap Masukkan data Prediksi");
+            // SetModel
+            jSpinner2.setVisible(true);     
+            jSpinner4.setVisible(false);
+            jSpinner1.setModel(new SpinnerNumberModel(1d, null, null, 1d));
+            jSpinner2.setModel(new SpinnerNumberModel(1d, 1d, 15d, 1d));
+            setupSpinner("0", "0");
+            jSpinner1.setVisible(false);
+            jLabel2.setVisible(false);
+            jLabel14.setText("Prediksi");
+            // Gambar
+            jLabel5.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/3.png")));
+            jLabel7.setVisible(false);
+            return;
+        } 
+    }
+    else if (((ImageIcon) jLabel5.getIcon()).getDescription().endsWith("3.png")) {
+        controller.isiPrediksi(nilai(jSpinner2));
+        int hasil = showOptionDialog(rootPane, "Apakah yakin data ini sudah benar", "Konfirmasi", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, pilihan, pilihan);
+        if (hasil == JOptionPane.YES_OPTION) {
+            PriceConfig tersimpan = controller.simpan();
+            showMessageDialog(rootPane, "Konfigurasi harga berhasil disimpan.\nBiaya tetap harian: "
+                    + FormatUtil.rupiah(tersimpan.getFixedCostDaily()));
+            new CashierScreen().setVisible(true);
+            this.dispose();
+        }
+    }
+    }
 
     /**
      * @param args the command line arguments
@@ -264,7 +325,6 @@ public class PriceConfiguration extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.Box.Filler filler1;
     private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton5;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel2;

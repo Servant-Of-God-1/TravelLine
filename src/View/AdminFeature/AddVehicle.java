@@ -4,8 +4,11 @@
  */
 package View.AdminFeature;
 
+import Controller.BusinessException;
+import Controller.VehicleController;
 import View.FrontUI.AdminScreen;
 import javax.swing.ImageIcon;
+import static javax.swing.JOptionPane.showMessageDialog;
 
 /**
  *
@@ -14,6 +17,7 @@ import javax.swing.ImageIcon;
 public class AddVehicle extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddVehicle.class.getName());
+    private final VehicleController controller = new VehicleController();
 
     /**
      * Creates new form AddVehicle
@@ -43,10 +47,6 @@ public class AddVehicle extends javax.swing.JFrame {
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 20), new java.awt.Dimension(0, 20), new java.awt.Dimension(32767, 20));
         jLabel14 = new javax.swing.JLabel();
         jTextField3 = new javax.swing.JTextField();
-        jLabel15 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
-        jLabel16 = new javax.swing.JLabel();
-        jTextField5 = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         setUndecorated(true);
@@ -92,32 +92,16 @@ public class AddVehicle extends javax.swing.JFrame {
         jButton1.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jButton1.setText("OK");
         jButton1.addActionListener(this::jButton1ActionPerformed);
-        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 290, 80, -1));
-        getContentPane().add(filler1, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 330, 150, 30));
+        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 180, 80, -1));
+        getContentPane().add(filler1, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 220, 150, 30));
 
         jLabel14.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jLabel14.setText("Kode Kendaraan");
-        getContentPane().add(jLabel14, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 230, -1, -1));
+        getContentPane().add(jLabel14, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 120, -1, -1));
 
         jTextField3.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jTextField3.addActionListener(this::jTextField3ActionPerformed);
-        getContentPane().add(jTextField3, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 230, 310, -1));
-
-        jLabel15.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jLabel15.setText("Nama Pegawai 1");
-        getContentPane().add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 110, -1, -1));
-
-        jTextField4.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jTextField4.addActionListener(this::jTextField4ActionPerformed);
-        getContentPane().add(jTextField4, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 110, 310, -1));
-
-        jLabel16.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jLabel16.setText("Nama Pegawai 2");
-        getContentPane().add(jLabel16, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 170, -1, -1));
-
-        jTextField5.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
-        jTextField5.addActionListener(this::jTextField5ActionPerformed);
-        getContentPane().add(jTextField5, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 170, 310, -1));
+        getContentPane().add(jTextField3, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 120, 310, -1));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -130,8 +114,14 @@ public class AddVehicle extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        AdminScreen admin = new AdminScreen();
-        admin.setVisible(true);
+        try {
+            controller.tambah(jTextField3.getText());
+        } catch (BusinessException e) {
+            showMessageDialog(rootPane, e.getMessage());
+            return;
+        }
+        showMessageDialog(rootPane, "Kendaraan berhasil ditambahkan!");
+        new VehicleConfiguration().setVisible(true);
 
         this.dispose();
     }//GEN-LAST:event_jButton1ActionPerformed
@@ -139,14 +129,6 @@ public class AddVehicle extends javax.swing.JFrame {
     private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField3ActionPerformed
-
-    private void jTextField4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField4ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField4ActionPerformed
-
-    private void jTextField5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField5ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField5ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -179,13 +161,9 @@ public class AddVehicle extends javax.swing.JFrame {
     private javax.swing.JButton jButton5;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel14;
-    private javax.swing.JLabel jLabel15;
-    private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
     // End of variables declaration//GEN-END:variables
 }
