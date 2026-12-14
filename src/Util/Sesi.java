@@ -1,6 +1,5 @@
 package Util;
 
-/** Menyimpan pengguna yang sedang login selama aplikasi berjalan. */
 public final class Sesi {
 
     private static String username;

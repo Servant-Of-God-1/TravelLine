@@ -1,6 +1,5 @@
 package Model;
 
-/** Rute pelayanan beserta jarak dan harga tiketnya. */
 public class Route {
 
     private long id;

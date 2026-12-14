@@ -6,16 +6,12 @@ import Util.PasswordUtil;
 import Util.Sesi;
 import java.sql.SQLException;
 
-/** Alur login. */
 public class AuthController {
 
-    /** Akun bawaan yang dibuat otomatis bila belum ada satu pun pegawai, agar aplikasi bisa dimasuki pertama kali. */
     public static final String ADMIN_AWAL_USERNAME = "admin";
     public static final String ADMIN_AWAL_PASSWORD = "admin123";
 
     private final EmployeeDAO employeeDAO = new EmployeeDAO();
-
-    /** Memeriksa username dan password lalu mencatat sesi. Role dikembalikan lewat Employee.getRole(). */
     public Employee login(String username, char[] password) {
         if (username == null || username.trim().isEmpty()) {
             throw new BusinessException("Harap Masukkan Username Terlebih Dahulu");

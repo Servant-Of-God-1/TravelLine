@@ -1,6 +1,5 @@
 package Model;
 
-/** Kendaraan (armada) milik perusahaan. */
 public class Vehicle {
 
     private long id;

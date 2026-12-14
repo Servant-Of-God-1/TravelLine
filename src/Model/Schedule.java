@@ -1,7 +1,5 @@
 package Model;
 
-/** Jadwal keberangkatan harian: satu kendaraan melayani satu rute pada rentang jam tertentu.
- *  Atribut vehicleCode, routeName, routePrice, dan freeSeats hanya terisi bila data diambil dengan join. */
 public class Schedule {
 
     private long id;

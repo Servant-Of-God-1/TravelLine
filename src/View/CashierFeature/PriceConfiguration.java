@@ -30,10 +30,9 @@ public class PriceConfiguration extends javax.swing.JFrame {
     
     // Tambahkan parameter String formatSpinner1
     private void setupSpinner(String formatSpinner1, String formatSpinner2) {
-    // Gunakan parameter untuk jSpinner1
     NumberEditor editor1 = new NumberEditor(jSpinner1, formatSpinner1);
     jSpinner1.setEditor(editor1);
-    // Sisanya tetap sama
+    
     NumberEditor editor2 = new NumberEditor(jSpinner2, formatSpinner2);
     jSpinner2.setEditor(editor2);
     
@@ -188,17 +187,14 @@ public class PriceConfiguration extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
-    /** Membaca nilai spinner (termasuk teks yang baru diketik dan belum di-commit). */
     private double nilai(JSpinner spinner) {
         try {
             spinner.commitEdit();
         } catch (ParseException ignored) {
-            // memakai nilai terakhir yang valid
         }
         return ((Number) spinner.getValue()).doubleValue();
     }
 
-    /** Satu kali tekan OK: simpan isian langkah ini ke controller lalu pindah ke langkah berikutnya (atau simpan di langkah terakhir). */
     private void langkahBerikutnya() {
     Object[] pilihan = {"Ya", "Tidak"};
     if (((ImageIcon) jLabel5.getIcon()).getDescription().endsWith("1.png")) {
@@ -291,6 +287,18 @@ public class PriceConfiguration extends javax.swing.JFrame {
             PriceConfig tersimpan = controller.simpan();
             showMessageDialog(rootPane, "Konfigurasi harga berhasil disimpan.\nBiaya tetap harian: "
                     + FormatUtil.rupiah(tersimpan.getFixedCostDaily()));
+            // SetModel
+            jSpinner1.setModel(new SpinnerNumberModel(1000d, 10000d, null, 100d));
+            jSpinner2.setModel(new SpinnerNumberModel(0d, 0d, null, 1d));     
+            jSpinner4.setModel(new SpinnerNumberModel(10000d, 10000d, null, 1000d)); 
+            jSpinner5.setModel(new SpinnerNumberModel(10000d, 10000d, null, 1000d)); 
+            setupSpinner("0", "#,##0");
+            jLabel14.setText("Biaya Operasional / Bulan");
+            // Gambar
+            jLabel5.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/1.png")));
+            jLabel2.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/13.png")));
+            jLabel7.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/6.png")));
+            jLabel8.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/2.png")));
             new CashierScreen().setVisible(true);
             this.dispose();
         }

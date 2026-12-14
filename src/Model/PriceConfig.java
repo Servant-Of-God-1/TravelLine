@@ -1,6 +1,5 @@
 package Model;
 
-/** Konfigurasi biaya operasional yang diisi kasir di PriceConfiguration. */
 public class PriceConfig {
 
     private double fuelPrice;

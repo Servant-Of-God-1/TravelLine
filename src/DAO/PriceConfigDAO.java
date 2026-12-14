@@ -8,7 +8,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/** Akses data tabel price_config (hanya satu baris, selalu id = 1; menyimpan lagi berarti menimpa). */
 public class PriceConfigDAO {
 
     static final String SQL_FIND = "SELECT fuel_price, km_per_liter, routine_check, driver_emergency, salary, vehicle_rent,"
@@ -19,7 +18,6 @@ public class PriceConfigDAO {
             + " vehicle_tax, business_tax, unit_depreciation, target_passengers, fixed_cost_daily)"
             + " VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-    /** Mengembalikan null bila kasir belum pernah mengisi konfigurasi harga. */
     public PriceConfig find() throws SQLException {
         try (Connection c = DatabaseConnection.getConnection();
              Statement st = c.createStatement();

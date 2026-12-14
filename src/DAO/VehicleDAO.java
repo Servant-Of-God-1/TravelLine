@@ -10,7 +10,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Akses data tabel vehicles. */
 public class VehicleDAO {
 
     static final String SQL_INSERT = "INSERT INTO vehicles (code) VALUES (?)";
@@ -42,7 +41,6 @@ public class VehicleDAO {
         return hasil;
     }
 
-    /** Kendaraan yang belum terpakai jadwal lain pada rentang jam berangkat sampai jam estimasi (format HH:mm). */
     public List<Vehicle> findFree(String jamBerangkat, String jamEstimasi) throws SQLException {
         List<Vehicle> hasil = new ArrayList<>();
         try (Connection c = DatabaseConnection.getConnection();

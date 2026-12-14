@@ -10,7 +10,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Akses data tabel schedules. */
 public class ScheduleDAO {
 
     static final String SQL_INSERT = "INSERT INTO schedules (vehicle_id, route_id, departure_time, estimate_time) VALUES (?, ?, ?, ?)";
@@ -52,10 +51,6 @@ public class ScheduleDAO {
         return hasil;
     }
 
-    /**
-     * @param tanggal   format yyyy-MM-dd
-     * @param kapasitas jumlah kursi per kendaraan
-     */
     public List<Schedule> findAvailable(String namaRute, String jamBerangkat, String tanggal, int kapasitas) throws SQLException {
         List<Schedule> hasil = new ArrayList<>();
         try (Connection c = DatabaseConnection.getConnection();

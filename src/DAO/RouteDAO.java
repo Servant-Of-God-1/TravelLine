@@ -10,7 +10,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Akses data tabel routes. */
 public class RouteDAO {
 
     static final String SQL_INSERT = "INSERT INTO routes (name, distance_km, ticket_price) VALUES (?, ?, ?)";
@@ -40,7 +39,6 @@ public class RouteDAO {
         return hasil;
     }
 
-    /** Mengembalikan null bila nama rute tidak ditemukan. */
     public Route findByName(String nama) throws SQLException {
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(SQL_FIND_BY_NAME)) {

@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Pemesanan tiket oleh satu penumpang untuk satu atau beberapa kursi. */
 public class Booking {
 
     private long id;

@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Akses data tabel bookings dan booking_seats. */
 public class BookingDAO {
 
     static final String SQL_TAKEN_SEATS = "SELECT seat_no FROM booking_seats WHERE schedule_id = ? AND travel_date = ?";

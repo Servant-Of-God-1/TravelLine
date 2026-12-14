@@ -11,7 +11,7 @@ import java.util.Locale;
 
 public final class SimplePdf {
 
-    private static final double LEBAR_HURUF = 0.6; // lebar karakter Courier = 600/1000 ukuran font
+    private static final double LEBAR_HURUF = 0.6; 
 
     private static final class Baris {
         final String teks;
@@ -68,8 +68,6 @@ public final class SimplePdf {
             out.write(bangun());
         }
     }
-
-    // ---------------------------------------------------------------- internal
 
     private static List<String> bungkus(String teks, int maks, int indent) {
         List<String> hasil = new ArrayList<>();

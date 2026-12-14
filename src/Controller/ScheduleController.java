@@ -13,7 +13,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
-/** Konfigurasi jadwal: daftar, tambah, dan hapus jadwal keberangkatan. */
 public class ScheduleController {
 
     private final ScheduleDAO scheduleDAO = new ScheduleDAO();
@@ -28,8 +27,7 @@ public class ScheduleController {
             throw BusinessException.database(e);
         }
     }
-
-    /** Jam dalam format HH:mm. */
+    
     public void tambah(String kodeKendaraan, String namaRute, String jamBerangkat, String jamEstimasi) {
         LocalTime berangkat = FormatUtil.parseJam(jamBerangkat);
         LocalTime estimasi = FormatUtil.parseJam(jamEstimasi);

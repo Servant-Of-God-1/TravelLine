@@ -8,7 +8,6 @@ import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.List;
 
-/** Konfigurasi tenaga kerja: daftar, tambah, dan hapus pegawai. */
 public class EmployeeController {
 
     private final EmployeeDAO employeeDAO = new EmployeeDAO();
@@ -21,7 +20,6 @@ public class EmployeeController {
         }
     }
 
-    /** Pilihan di combo box (Sopir, Admin, Cashir/Kasir) menjadi nilai role di database. Null bila belum memilih. */
     public static String peranDariLabel(String label) {
         if (label == null) {
             return null;

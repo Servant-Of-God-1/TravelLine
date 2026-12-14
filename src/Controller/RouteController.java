@@ -10,7 +10,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Konfigurasi rute: daftar, tambah (dengan harga tiket minimal titik impas), dan hapus. */
 public class RouteController {
 
     private final RouteDAO routeDAO = new RouteDAO();
@@ -34,15 +33,9 @@ public class RouteController {
         return nama;
     }
 
-    /** Memastikan konfigurasi harga sudah diisi kasir; bila belum, dilempar pesan yang menjelaskannya. */
     public void pastikanKonfigurasiTersedia() {
         ambilKonfigurasi();
     }
-
-    /**
-     * Harga tiket titik impas (BEP) per penumpang untuk jarak tertentu, dipakai mengisi otomatis kolom harga.
-     * Mengembalikan null bila jarak belum berupa angka yang valid.
-     */
     public Long hargaTitikImpas(String teksJarak) {
         double jarak;
         try {
@@ -102,8 +95,6 @@ public class RouteController {
             throw BusinessException.database(e);
         }
     }
-
-    // ------------------------------------------------------------ bantu
 
     private PriceConfig ambilKonfigurasi() {
         PriceConfig k = konfigurasi.konfigurasiTersimpan();

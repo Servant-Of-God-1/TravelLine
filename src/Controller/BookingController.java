@@ -19,15 +19,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-/** Alur pemesanan tiket oleh kasir: pilih jadwal dan kursi, pembayaran, lalu cetak struk PDF. */
 public class BookingController {
 
-    /** Jumlah kursi pada setiap kendaraan (kursi1 sampai kursi15 di BookTicketsLive). */
     public static final int JUMLAH_KURSI = 15;
     public static final String METODE_TUNAI = "Tunai";
     public static final String METODE_QRIS = "QRIS";
     public static final String METODE_TRANSFER = "Transfer";
-    /** Folder tempat struk PDF disimpan, relatif terhadap folder kerja aplikasi. */
     public static final String FOLDER_STRUK = "struk";
 
     private final BookingDAO bookingDAO = new BookingDAO();
@@ -45,11 +42,7 @@ public class BookingController {
             throw BusinessException.database(e);
         }
     }
-
-    /**
-     * Jadwal pada rute dan jam keberangkatan (HH:mm) tersebut yang kursinya belum penuh pada tanggal itu.
-     * Kendaraan yang kursinya sudah penuh sengaja tidak ikut dikembalikan.
-     */
+    
     public List<Schedule> jadwalTersedia(String namaRute, String jamBerangkat, LocalDate tanggal) {
         if (namaRute == null || jamBerangkat == null || tanggal == null) {
             return Collections.emptyList();
@@ -69,10 +62,6 @@ public class BookingController {
         }
     }
 
-    /**
-     * Menyusun pemesanan dari input kasir, termasuk harga = harga tiket rute * jumlah kursi.
-     * Belum disimpan; penyimpanan terjadi setelah pembayaran lewat {@link #simpanPembayaran}.
-     */
     public Booking buatPemesanan(String namaPenumpang, Schedule jadwal, LocalDate tanggal, List<Integer> kursi) {
         if (namaPenumpang == null || namaPenumpang.trim().isEmpty()) {
             throw new BusinessException("Harap Masukkan Nama Penumpang Terlebih Dahulu");
@@ -108,15 +97,10 @@ public class BookingController {
         return b;
     }
 
-    /** Kembalian = uang diterima - harga tiket (negatif berarti uangnya masih kurang). */
     public static long hitungKembalian(long totalHarga, long uangDiterima) {
         return uangDiterima - totalHarga;
     }
 
-    /**
-     * Memvalidasi pembayaran dan menyimpan pemesanan ke database.
-     * Pembayaran cashless (QRIS/Transfer) bernilai sama dengan harga tiket; tunai memakai uang yang diterima kasir.
-     */
     public void simpanPembayaran(Booking b, String metode, String teksUangDiterima) {
         if (!METODE_TUNAI.equals(metode) && !METODE_QRIS.equals(metode) && !METODE_TRANSFER.equals(metode)) {
             throw new BusinessException("Harap Pilih Metode Pembayaran Terlebih Dahulu");
@@ -155,7 +139,6 @@ public class BookingController {
         return String.format("TL-%06d", b.getId());
     }
 
-    /** Membuat struk pembayaran berformat PDF dan mengembalikan file-nya. Dipanggil setelah pembayaran tersimpan. */
     public File cetakStruk(Booking b) {
         SimplePdf pdf = new SimplePdf(300, 22);
         pdf.tambahBaris("TRAVELLINE", 16, true, true, 0);
@@ -194,7 +177,6 @@ public class BookingController {
         return berkas.getAbsoluteFile();
     }
 
-    /** "1, 5, 7" dari daftar nomor kursi. */
     public static String daftarKursi(List<Integer> kursi) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < kursi.size(); i++) {

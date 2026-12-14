@@ -1,6 +1,5 @@
 package Model;
 
-/** Pegawai (admin, kasir, atau sopir) beserta akun loginnya. */
 public class Employee {
 
     private long id;

@@ -10,7 +10,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Akses data tabel employees. */
 public class EmployeeDAO {
 
     static final String SQL_INSERT = "INSERT INTO employees (username, password_hash, role) VALUES (?, ?, ?)";
@@ -30,7 +29,6 @@ public class EmployeeDAO {
         }
     }
 
-    /** Mengembalikan null bila username tidak ada (pencarian tidak membedakan huruf besar/kecil). */
     public Employee findByUsername(String username) throws SQLException {
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(SQL_FIND_BY_USERNAME)) {

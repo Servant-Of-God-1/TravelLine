@@ -9,7 +9,6 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Konfigurasi kendaraan: daftar, tambah, hapus, serta pencarian kendaraan yang kosong untuk sebuah jadwal. */
 public class VehicleController {
 
     private final VehicleDAO vehicleDAO = new VehicleDAO();
@@ -50,10 +49,6 @@ public class VehicleController {
         }
     }
 
-    /**
-     * Kendaraan yang kosong pada rentang jam berangkat sampai jam estimasi (format HH:mm).
-     * Bila rentang jam belum valid (estimasi tidak setelah berangkat) hasilnya daftar kosong.
-     */
     public List<Vehicle> kendaraanKosong(String jamBerangkat, String jamEstimasi) {
         LocalTime berangkat = FormatUtil.parseJam(jamBerangkat);
         LocalTime estimasi = FormatUtil.parseJam(jamEstimasi);

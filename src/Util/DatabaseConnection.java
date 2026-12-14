@@ -5,11 +5,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/**
- * Pembuat koneksi ke database SQLite TravelLine.
- * File database (travelline.db) dibuat otomatis di folder kerja aplikasi,
- * begitu juga seluruh tabelnya saat koneksi pertama kali dibuka.
- */
 public final class DatabaseConnection {
 
     private static final String URL = "jdbc:sqlite:travelline.db";
