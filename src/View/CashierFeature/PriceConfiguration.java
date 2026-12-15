@@ -107,7 +107,7 @@ public class PriceConfiguration extends javax.swing.JFrame {
         jLabel3.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N
         jLabel3.setText("TravelLine");
 
-        jLabel1.setIcon(new javax.swing.ImageIcon("C:\\Users\\USER\\Downloads\\TRAVELLINE.png")); // NOI18N
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/Logo/TRAVELLINE.png"))); // NOI18N
         jLabel1.setText("jLabel1");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
@@ -141,13 +141,13 @@ public class PriceConfiguration extends javax.swing.JFrame {
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/13.png"))); // NOI18N
         getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 130, 160, 150));
 
-        jLabel5.setIcon(new javax.swing.ImageIcon("D:\\TUGAS BESAR AKHIR PBO\\TravelLine\\src\\Image\\InputPriceConfiguration\\1.png")); // NOI18N
+        jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/1.png"))); // NOI18N
         getContentPane().add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 130, 160, 150));
 
-        jLabel7.setIcon(new javax.swing.ImageIcon("C:\\Users\\USER\\Downloads\\TravelLine\\src\\Image\\InputPriceConfiguration\\6.png")); // NOI18N
+        jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/6.png"))); // NOI18N
         getContentPane().add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 130, 160, 150));
 
-        jLabel8.setIcon(new javax.swing.ImageIcon("C:\\Users\\USER\\Downloads\\TravelLine\\src\\Image\\InputPriceConfiguration\\2.png")); // NOI18N
+        jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/2.png"))); // NOI18N
         getContentPane().add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 130, 160, 150));
 
         jSpinner1.setFont(new java.awt.Font("Roboto", 1, 24)); // NOI18N

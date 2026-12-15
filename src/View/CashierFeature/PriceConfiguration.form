@@ -93,7 +93,7 @@
         <Component class="javax.swing.JLabel" name="jLabel1">
           <Properties>
             <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="2" name="C:\Users\USER\Downloads\TRAVELLINE.png"/>
+              <Image iconType="3" name="/Image/Logo/TRAVELLINE.png"/>
             </Property>
             <Property name="text" type="java.lang.String" value="jLabel1"/>
           </Properties>
@@ -115,7 +115,7 @@
     <Component class="javax.swing.JLabel" name="jLabel5">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="2" name="D:\TUGAS BESAR AKHIR PBO\TravelLine\src\Image\InputPriceConfiguration\1.png"/>
+          <Image iconType="3" name="/Image/InputPriceConfiguration/1.png"/>
         </Property>
       </Properties>
       <Constraints>
@@ -127,7 +127,7 @@
     <Component class="javax.swing.JLabel" name="jLabel7">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="2" name="C:\Users\USER\Downloads\TravelLine\src\Image\InputPriceConfiguration\6.png"/>
+          <Image iconType="3" name="/Image/InputPriceConfiguration/6.png"/>
         </Property>
       </Properties>
       <Constraints>
@@ -139,7 +139,7 @@
     <Component class="javax.swing.JLabel" name="jLabel8">
       <Properties>
         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-          <Image iconType="2" name="C:\Users\USER\Downloads\TravelLine\src\Image\InputPriceConfiguration\2.png"/>
+          <Image iconType="3" name="/Image/InputPriceConfiguration/2.png"/>
         </Property>
       </Properties>
       <Constraints>
