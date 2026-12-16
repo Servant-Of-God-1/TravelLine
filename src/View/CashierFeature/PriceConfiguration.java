@@ -194,6 +194,35 @@ public class PriceConfiguration extends javax.swing.JFrame {
         }
         return ((Number) spinner.getValue()).doubleValue();
     }
+    
+    private void kembaliKeCashierScreen() {
+    // SetModel
+        jSpinner1.setModel(new SpinnerNumberModel(1000d, 1000d, null, 100d));
+        jSpinner2.setModel(new SpinnerNumberModel(0d, 0d, null, 1d));
+        jSpinner4.setModel(new SpinnerNumberModel(10000d, 10000d, null, 1000d));
+        jSpinner5.setModel(new SpinnerNumberModel(10000d, 10000d, null, 1000d));
+        setupSpinner("0", "#,##0");
+        jLabel14.setText("Biaya Operasional / Bulan");
+
+        // Tampilkan kembali komponen yang disembunyikan pada langkah sebelumnya
+        jSpinner1.setVisible(true);
+        jSpinner2.setVisible(true);
+        jSpinner4.setVisible(true);
+        jSpinner5.setVisible(true);
+        jLabel2.setVisible(true);
+        jLabel7.setVisible(true);
+        jLabel8.setVisible(true);
+
+        // Gambar
+        jLabel5.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/1.png")));
+        jLabel2.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/13.png")));
+        jLabel7.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/6.png")));
+        jLabel8.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/2.png")));
+
+        // Pindah halaman dan tutup halaman PriceConfiguration
+        new CashierScreen().setVisible(true);
+        this.dispose();
+    }
 
     private void langkahBerikutnya() {
     Object[] pilihan = {"Ya", "Tidak"};
@@ -217,6 +246,7 @@ public class PriceConfiguration extends javax.swing.JFrame {
             return;
         } 
     }
+    
     else if (((ImageIcon) jLabel5.getIcon()).getDescription().endsWith("7.png")) {
        controller.isiBulanan(nilai(jSpinner2), nilai(jSpinner1), nilai(jSpinner4), nilai(jSpinner5));
        int hasil = showOptionDialog(rootPane, "Apakah yakin data ini sudah benar", "Konfirmasi", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, pilihan, pilihan);
@@ -284,23 +314,15 @@ public class PriceConfiguration extends javax.swing.JFrame {
         controller.isiPrediksi(nilai(jSpinner2));
         int hasil = showOptionDialog(rootPane, "Apakah yakin data ini sudah benar", "Konfirmasi", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, pilihan, pilihan);
         if (hasil == JOptionPane.YES_OPTION) {
+            if (!controller.adaKendaraan()) {
+                showMessageDialog(rootPane, "Belum ada kendaraan terdaftar. Minta admin menambahkan kendaraan terlebih dahulu.");
+                kembaliKeCashierScreen();
+                return;
+            }
             PriceConfig tersimpan = controller.simpan();
             showMessageDialog(rootPane, "Konfigurasi harga berhasil disimpan.\nBiaya tetap harian: "
-                    + FormatUtil.rupiah(tersimpan.getFixedCostDaily()));
-            // SetModel
-            jSpinner1.setModel(new SpinnerNumberModel(1000d, 10000d, null, 100d));
-            jSpinner2.setModel(new SpinnerNumberModel(0d, 0d, null, 1d));     
-            jSpinner4.setModel(new SpinnerNumberModel(10000d, 10000d, null, 1000d)); 
-            jSpinner5.setModel(new SpinnerNumberModel(10000d, 10000d, null, 1000d)); 
-            setupSpinner("0", "#,##0");
-            jLabel14.setText("Biaya Operasional / Bulan");
-            // Gambar
-            jLabel5.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/1.png")));
-            jLabel2.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/13.png")));
-            jLabel7.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/6.png")));
-            jLabel8.setIcon(new ImageIcon(getClass().getResource("/Image/InputPriceConfiguration/2.png")));
-            new CashierScreen().setVisible(true);
-            this.dispose();
+                + FormatUtil.rupiah(tersimpan.getFixedCostDaily()));
+            kembaliKeCashierScreen();
         }
     }
     }

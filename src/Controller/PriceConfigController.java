@@ -3,6 +3,7 @@ package Controller;
 import DAO.PriceConfigDAO;
 import DAO.VehicleDAO;
 import Model.PriceConfig;
+import View.FrontUI.CashierScreen;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -36,7 +37,7 @@ public class PriceConfigController {
         draf.setDriverEmergency(daruratDriver);
         mingguanTerisi = true;
     }
-
+    
     public void isiBulanan(double gaji, double sewaArmada, double operasionalArmada, double daruratArmada) {
         tolakNegatif(gaji, sewaArmada, operasionalArmada, daruratArmada);
         draf.setSalary(gaji);
@@ -66,6 +67,14 @@ public class PriceConfigController {
         }
         draf.setTargetPassengers((int) targetPenumpang);
         prediksiTerisi = true;
+    }
+    
+    public boolean adaKendaraan() {
+        try {
+            return vehicleDAO.countAll() > 0;
+        } catch (SQLException e) {
+            throw BusinessException.database(e);
+        }
     }
 
     public PriceConfig simpan() {
